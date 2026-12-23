@@ -25,7 +25,7 @@ struct RouterModel: Codable, Identifiable, Hashable, Sendable {
         return Self(id: id, name: parts.last ?? id, maker: parts.count > 1 ? parts[0].capitalized : "OpenRouter",
                     pixels: counted(id), chains: id.hasPrefix("openai/") ? true : nil)
     }
-    static func counted(_ id: String) -> Bool { ["anthropic/", "openai/"].contains { id.hasPrefix($0) } }
+    static func counted(_ id: String) -> Bool { ["anthropic/", "openai/"].contains { id.hasPrefix($0) } || id.lowercased().hasPrefix("gpt") || id.lowercased().contains("claude") }
 }
 
 /// The owner's own request settings, on top of whichever model is chosen.
@@ -102,6 +102,12 @@ struct RouterSetup: Codable, Equatable, Sendable {
             if [.medium, .high].contains(thinking) { body["max_tokens"] = 8000 }
         }
         add(tuning.json)
+        if RouterEndpoint.custom {
+            // Relays reject OpenRouter-only fields.
+            body.removeValue(forKey: "provider")
+            body.removeValue(forKey: "usage")
+            body.removeValue(forKey: "reasoning")
+        }
         return body
     }
 
@@ -198,7 +204,7 @@ enum RouterCatalog {
         (try await about(key).1 as? HTTPURLResponse)?.statusCode == 200
     }
     private static func about(_ key: String) async throws -> (Data, URLResponse) {
-        var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/key")!, timeoutInterval: 10)
+        var request = URLRequest(url: RouterEndpoint.url(RouterEndpoint.custom ? "/models" : "/key"), timeoutInterval: 10)
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         return try await URLSession(configuration: .ephemeral).data(for: request)
     }
