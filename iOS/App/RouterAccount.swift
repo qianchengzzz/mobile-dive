@@ -19,7 +19,7 @@ enum RouterVault {
     }
     static func write(_ key: String) throws {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard key.hasPrefix("sk-or-"), key.utf8.count < 400 else { throw GlideError.account("That isn’t an OpenRouter key.") }
+        guard key.hasPrefix("sk-"), key.utf8.count < 400 else { throw GlideError.account("That doesn’t look like an API key.") }
         let fields: [String: Any] = [kSecValueData as String: Data(key.utf8),
                                      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
         var status = SecItemUpdate(query as CFDictionary, fields as CFDictionary)
@@ -57,5 +57,28 @@ enum RouterLogin {
             throw GlideError.account("OpenRouter didn’t finish the sign-in. Try again.")
         }
         return key
+    }
+}
+
+/// Where chat completions go. OpenRouter unless the owner set a relay
+/// base URL under Your AI, Advanced. The key is sent only to that host.
+enum RouterEndpoint {
+    private static let slot = "router-base-url"
+    static var base: String {
+        get { UserDefaults.standard.string(forKey: slot) ?? "" }
+        set {
+            let clean = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            if clean.isEmpty { UserDefaults.standard.removeObject(forKey: slot) }
+            else { UserDefaults.standard.set(clean, forKey: slot) }
+        }
+    }
+    static var custom: Bool { !base.isEmpty }
+    static func url(_ path: String) -> URL {
+        if custom {
+            var root = base
+            while root.hasSuffix("/") { root.removeLast() }
+            return URL(string: root + path) ?? URL(string: "https://openrouter.ai/api/v1" + path)!
+        }
+        return URL(string: "https://openrouter.ai/api/v1" + path)!
     }
 }
