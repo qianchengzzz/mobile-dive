@@ -36,8 +36,8 @@ struct RouterPage: View {
         }
     }
     private func add() {
-        guard let key = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), key.hasPrefix("sk-or-") else {
-            trouble = "Copy a key from openrouter.ai first. It starts with sk-or-."
+        guard let key = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), key.hasPrefix("sk-") else {
+            trouble = "Copy an API key first. It starts with sk-."
             return
         }
         checking = true
