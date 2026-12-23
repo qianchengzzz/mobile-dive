@@ -7,6 +7,7 @@ struct AdvancedPage: View {
 
     var body: some View {
         ChoicePage(title: "Advanced") {
+            RelayBase()
             OwnModel(setup: $setup)
             FlightSection(title: "Settings", inset: 18) {
                 Option(title: "Thinking", choice: $setup.tuning.thinking, choices: [(.off, "Off")] + [
@@ -97,6 +98,7 @@ private struct OwnModel: View {
     }
     private func look() {
         writing = false
+        if RouterEndpoint.custom { take(.named(typed)); return }
         state = .looking
         let wanted = typed
         work = Task {
@@ -159,5 +161,22 @@ private struct Words: View {
             .textInputAutocapitalization(code ? .never : .sentences).autocorrectionDisabled(code)
             .keyboardType(code ? .asciiCapable : .default)
             .padding(.horizontal, 18).padding(.vertical, 14).accessibilityIdentifier(id)
+    }
+}
+
+/// A relay base URL instead of OpenRouter, such as https://xmapi.site.
+/// Empty means OpenRouter. Applies to chat completions only; live speech
+/// recognition still goes to OpenRouter.
+private struct RelayBase: View {
+    @State private var base = RouterEndpoint.base
+    var body: some View {
+        FlightSection(title: "Relay base URL", footer: "Empty uses OpenRouter. The key goes only to this host.", inset: 18) {
+            TextField("https://xmapi.site", text: $base)
+                .font(.body.monospaced())
+                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                .padding(.horizontal, 18).frame(minHeight: 58)
+                .accessibilityLabel("Relay base URL").accessibilityIdentifier("ai.base")
+                .onChange(of: base) { _, next in RouterEndpoint.base = next }
+        }
     }
 }
