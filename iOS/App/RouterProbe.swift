@@ -41,7 +41,7 @@ enum RouterProbe {
             ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64," + photo.data.base64EncodedString()]],
         ] as [[String: Any]]]], hands: hands, folds: false)
         body["stream"] = false
-        var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!, timeoutInterval: 30)
+        var request = URLRequest(url: RouterEndpoint.url("/chat/completions"), timeoutInterval: 30)
         request.httpMethod = "POST"
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
