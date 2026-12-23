@@ -46,7 +46,10 @@ import Foundation
             }
             try Task.checkCancellation()
             displaced=LoopbackProbe.hasVPN()
-            if displaced,await LoopbackProbe.returns() {
+            // A router loopback returns 10.7.0.1 over plain Wi-Fi too, with
+            // no VPN on the phone at all. Probe either way before starting
+            // our own tunnel.
+            if await LoopbackProbe.returns() {
                 shared=true;displaced=false
                 return
             }
